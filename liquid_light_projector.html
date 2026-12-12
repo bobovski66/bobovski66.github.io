@@ -258,7 +258,7 @@ dialog p{color:var(--muted);font-size:12px;line-height:1.55;margin:12px 0 0}
  </div>
  <footer>
   <div class="capture">
-   <button id="record" aria-pressed="false" title="Start or stop recording (V)">Record video</button>
+   <button id="record" aria-pressed="false" title="Start or stop recording (V)">Record MP4</button>
    <label id="soundOption" title="Connect audio before recording to include the live input"><input type="checkbox" id="withSound" hidden disabled><span>Video only</span></label>
    <button class="icon" id="snapshot" title="Save a still as PNG (S)" aria-label="Save PNG"><svg viewBox="0 0 24 24"><path d="M4 7h3.2l2-3h5.6l2 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
   </div>
@@ -290,7 +290,7 @@ dialog p{color:var(--muted);font-size:12px;line-height:1.55;margin:12px 0 0}
   <dt>Hide or show controls</dt><dd><kbd>H</kbd></dd>
  </dl>
  <p>Connect audio, then choose your synth interface or microphone. The lightning button tests a note visually. Switch off background flow to let the light settle between notes.</p>
- <p>Recordings capture the whole projection, including blackouts. Check “Input audio” before recording to include your live signal. The sensitivity slider affects only the light.</p>
+ <p>Recordings capture the whole projection, including blackouts. The record button shows the file format. CHROMA uses MP4 when available and WebM otherwise. Check “Input audio” before recording to include your live signal. The sensitivity slider affects only the light.</p>
  <p>Keep this tab in front while recording. Stop to download the take before leaving. Audio stays on this device and is never played through the speakers.</p>
 </dialog>
 <script>
@@ -658,7 +658,8 @@ function syncInput(){
  el('soundOption').querySelector('span').textContent=canInclude?'Input audio':'Video only';
  el('soundOption').title=take?'The audio choice is fixed for this take':active?
   'Include your input in the video':'Connect audio before recording to include the live input';
- el('record').disabled=!canRecord||connecting||!!take?.stopping;
+ recordButton.disabled=!canRecord||connecting||!!take?.stopping;
+ if(!take)showFormat();
 }
 function disconnect(lost=false){
  const current=input;
@@ -727,7 +728,7 @@ async function connect(id=''){
 el('mic').onclick=()=>input?disconnect():connect();
 el('device').onchange=e=>connect(e.target.value);
 devices?.addEventListener?.('devicechange',refreshDevices);
-el('withSound').onchange=e=>{includeInput=e.target.checked;};
+el('withSound').onchange=e=>{includeInput=e.target.checked;showFormat();};
 
 const meters=['lowMeter','midMeter','highMeter'].map(el);
 const meterLevels=[0,0,0], bandInput=[0,0,0];
@@ -872,19 +873,54 @@ function message(text){
  status.hidden=!text;
  status.textContent=text;
 }
-function createRecorder(stream,audio){
- const codecs=audio?
-  ['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/mp4;codecs=avc1.42E028,mp4a.40.2']:
-  ['video/webm;codecs=vp8','video/webm;codecs=vp9','video/mp4;codecs=avc1.42E028'];
+// Prefer H.264 and AAC. Some browsers can mux H.264 with Opus but lack AAC.
+function recordingTypes(audio){
+ const mp4=audio?
+  ['avc1.42E028,mp4a.40.2','avc1,mp4a.40.2','avc1.42E028,opus','avc1,opus']:
+  ['avc1.42E028','avc1'];
+ const types=[
+  ...mp4.map(codec=>'video/mp4;codecs='+codec),
+  'video/mp4',audio?'video/mp4;codecs=vp9,opus':'video/mp4;codecs=vp9',
+  audio?'video/webm;codecs=vp8,opus':'video/webm;codecs=vp8','video/webm'
+ ];
+ return types.filter(t=>!MediaRecorder.isTypeSupported||MediaRecorder.isTypeSupported(t));
+}
+function formatName(type){
+ if(type?.startsWith('video/mp4'))return 'MP4';
+ if(type?.startsWith('video/webm'))return 'WebM';
+ return 'video';
+}
+function showFormat(){
+ const type=canRecord?recordingTypes(el('withSound').checked)[0]:null;
+ const format=formatName(type);
+ recordButton.textContent='Record '+format;
+ recordButton.title=format==='WebM'?'MP4 unavailable with this input. Record WebM (V)':'Start or stop recording (V)';
+}
+function startEncoder(session){
+ const {stream,audio}=session;
  const bitRate=Math.round(Math.max(2500000,Math.min(12000000,canvas.width*canvas.height*5)));
  const options={videoBitsPerSecond:bitRate};
  if(audio)options.audioBitsPerSecond=192000;
- for(const type of [...codecs,'video/webm','video/mp4']){
-  if(!MediaRecorder.isTypeSupported?.(type))continue;
-  try{return new MediaRecorder(stream,{...options,mimeType:type});}
-  catch{/* Try the next container. */}
+ // The stream dimensions or input track can rule out an advertised encoder.
+ for(const mimeType of [...recordingTypes(audio),'']){
+  let recorder;
+  try{
+   recorder=new MediaRecorder(stream,mimeType?{...options,mimeType}:options);
+   recorder.ondataavailable=e=>{if(e.data.size)session.chunks.push(e.data);};
+   recorder.onerror=()=>{
+    session.reason='Recording interrupted';
+    if(take===session)stopRecording(session.reason);
+   };
+   recorder.onstop=()=>finishRecording(session);
+   recorder.start(1000);
+   session.recorder=recorder;
+   session.type=recorder.mimeType||mimeType;
+   return;
+  }catch(error){
+   if(recorder)recorder.ondataavailable=recorder.onerror=recorder.onstop=null;
+   if(!mimeType)throw error;
+  }
  }
- return new MediaRecorder(stream,options);
 }
 // Chromium writes an open-ended WebM stream even when the take is finished.
 // Add Duration only to its unindexed Info header. Other layouts pass through.
@@ -927,9 +963,17 @@ async function finishRecording(session){
  // Only the optional clone belongs to this take. The live input stays connected.
  stopTracks(session.stream);
  if(take!==session)return;
- const type=session.recorder.mimeType||session.chunks[0]?.type||'video/webm';
- const ext=type.includes('mp4')?'mp4':'webm';
- let blob=new Blob(session.chunks,{type});
+ // Use the encoded container for the download, including browser fallbacks.
+ const type=session.chunks[0]?.type||session.recorder.mimeType||session.type;
+ let ext=type.startsWith('video/mp4')?'mp4':'webm';
+ if(session.chunks.length){
+  try{
+   const header=new DataView(await session.chunks[0].slice(0,8).arrayBuffer());
+   if(header.getUint32(4)===0x66747970)ext='mp4';  // ISO BMFF ftyp
+   else if(header.getUint32(0)===0x1a45dfa3)ext='webm';  // EBML
+  }catch{/* Keep the media type reported by the encoder. */}
+ }
+ let blob=new Blob(session.chunks,{type:'video/'+ext});
  session.chunks.length=0;
  if(ext==='webm'&&blob.size&&session.end&&!session.reason){
   try{blob=await withDuration(blob,session.end-session.start);}
@@ -938,7 +982,6 @@ async function finishRecording(session){
  take=null;
  resize();
  el('liveLamp').hidden=true;
- recordButton.textContent='Record video';
  pressed(recordButton,false);
  syncInput();
  lastTake.hidden=!saveAgain.hasAttribute('href');
@@ -968,15 +1011,8 @@ function startRecording(){
    if(input.track.readyState!=='live')throw new Error('Input ended');
    stream.addTrack(input.track.clone());
   }
-  const recorder=createRecorder(stream,audio);
-  const session={stream,recorder,audio,chunks:[],start:performance.now(),stopping:false};
-  recorder.ondataavailable=e=>{if(e.data.size)session.chunks.push(e.data);};
-  recorder.onerror=()=>{
-   session.reason='Recording interrupted';
-   if(take===session)stopRecording(session.reason);
-  };
-  recorder.onstop=()=>finishRecording(session);
-  recorder.start(1000);
+  const session={stream,audio,chunks:[],start:performance.now(),stopping:false};
+  startEncoder(session);
   take=session;
   draw();
   const update=()=>{recordButton.textContent='Stop  '+timer(session.start);};
@@ -985,9 +1021,11 @@ function startRecording(){
   pressed(recordButton,true);
   el('liveLamp').hidden=false;
   lastTake.hidden=true;
-  message(canvas.width+' × '+canvas.height+'  ·  '+(audio?'Recording with input audio':'Recording video only')+'  ·  Stop to save');
+  const format=formatName(session.type);
+  const details=format+'  ·  '+(audio?'Input audio':'Video only');
+  message(canvas.width+' × '+canvas.height+'  ·  '+details+'  ·  Stop to save');
   syncInput();
-  if(hidden)toast(audio?'Recording with input audio':'Recording video only');
+  if(hidden)toast('Recording '+details);
  }catch(error){
   stopTracks(stream);
   message('Recording failed to start. Try another browser or record video only.');
