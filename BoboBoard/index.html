@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A stereo pedalboard for guitar and synth. Hear the presets and download the JUCE Projucer project for standalone and VST3 builds.">
+<meta name="theme-color" content="#12181b">
+<meta property="og:title" content="BoboBoard 1.1 | Stereo pedalboard">
+<meta property="og:image" content="https://bobovski66.github.io/BoboBoard/BoboBoard-Cabinet.png">
+<title>BoboBoard 1.1 · Guitar and synth pedalboard</title>
+<style>
+:root{color-scheme:dark;--ink:#f8f4e9;--dim:#b6c2c5;--gold:#f1bf74;--mint:#8ae4bb;--line:#374246}
+*{box-sizing:border-box}
+body{margin:0;background:#12181b;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main,nav{width:min(1220px,92%);margin:auto}
+a{color:var(--gold);text-underline-offset:4px}
+a:hover{color:var(--ink)}
+nav,.brand,.get,.caption{display:flex;align-items:center;gap:12px}
+nav,.caption{justify-content:space-between}
+nav{padding:21px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+nav a{text-decoration:none;color:var(--dim)}
+.brand{font-weight:700;letter-spacing:-.04em;font-size:1.2rem}
+.hero{display:grid;grid-template-columns:4fr 6fr;gap:4%;align-items:center;padding:clamp(36px,5vw,70px) 0}
+.eyebrow,.step,.clock,small{font:600 .76rem/1.5 ui-monospace,monospace;letter-spacing:.08em}
+.eyebrow,.step{color:var(--mint);text-transform:uppercase}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(3.1rem,6.15vw,5.3rem);letter-spacing:-.065em;line-height:1.1;margin:.14em 0 .26em}
+h2{font-size:clamp(1.55rem,3vw,2.1rem);letter-spacing:-.045em;line-height:1.25}
+h3{font-size:1.16rem;letter-spacing:-.02em;margin:7px 0}
+p{color:var(--dim)}
+.intro{font-size:clamp(1rem,1.55vw,1.15rem);max-width:42ch}
+.get{display:inline-flex;background:var(--gold);color:#151a1e;padding:13px 20px;border-radius:7px;text-decoration:none;font-weight:750;margin:26px 0 10px}
+.get:hover{background:#ffcf88;color:#131719}
+small{display:block;letter-spacing:0;color:var(--dim);font-weight:400;font-size:.84rem}
+figure a{display:block}
+figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid #465256;box-shadow:0 15px 36px #0005}
+.listen{background:#1c2529;padding:clamp(18px,3vw,35px);border:1px solid var(--line);border-radius:14px}
+.listen p{margin:9px 0 19px}
+audio{display:block;width:100%;height:44px}
+.clips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.clips[hidden]{display:none}
+button{font:650 .95rem system-ui;color:var(--ink);background:#293439;border:1px solid #3a494e;border-radius:7px;text-align:left;cursor:pointer;padding:12px}
+button:hover{background:#36454b}
+.clock{display:block;color:var(--dim);font-size:.73rem;margin-bottom:4px}
+button[aria-current=true]{border-color:var(--mint);background:#203c36}
+button[aria-current=true] .clock{color:var(--mint)}
+.caption a{font-size:.87rem;white-space:nowrap}
+.setup{margin:50px 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin-top:24px}
+.steps article{border-top:1px solid var(--line);padding-top:18px}
+code{color:var(--ink);font-size:.92em;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+@media(max-width:840px){
+.hero,.steps{grid-template-columns:1fr;gap:28px}
+h1{font-size:clamp(2.7rem,12.8vw,4.9rem)}
+.intro{max-width:58ch}
+.clips{grid-template-columns:repeat(2,1fr)}
+.clips button:first-child{grid-column:1/-1}
+button{font-size:.9rem;padding:10px}
+.caption{flex-wrap:wrap}
+.setup{margin:36px 0}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Site"><a href="../">← Site file index</a><span class="brand"><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M3 12v8m6-13v18m6-22v26m6-22v18m6-13v8" stroke="#f1bf74" stroke-width="4" stroke-linecap="round"/></svg>BoboBoard</span></nav>
+<main>
+<section class="hero" aria-labelledby="title">
+<div><div class="eyebrow">Version 1.1 &nbsp; / &nbsp; Standalone + VST3</div>
+<h1 id="title">BoboBoard</h1>
+<p class="intro">A stereo pedalboard for guitar and synth. Arrange 27 effects across ten slots, split your signal into parallel chains, or load a cabinet impulse response from a WAV file.</p>
+<a class="get" href="BoboBoard-1.1.zip" download><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>Download source ZIP</a>
+<small>391 KB · JUCE 8 / Projucer · Build required</small>
+</div>
+<figure><a href="BoboBoard-Cabinet.png" aria-label="Open the full-size pedalboard screenshot"><img src="BoboBoard-Cabinet.png" width="1120" height="742" alt="Twin Cabinets preset with a 2×12 Chime and a 4×12 Stack routed in parallel."></a></figure>
+</section>
+<section class="listen" aria-labelledby="hear">
+<div class="caption"><h2 id="hear">Hear the difference</h2><a href="BoboBoard-Guitar.mp3" download>Download MP3</a></div>
+<p>The same synthesized guitar phrase plays dry, then through four BoboBoard presets. Listen in stereo to hear the two cabinets on opposite sides.</p>
+<div class="clips" hidden role="group" aria-label="Play from a preset">
+<button type="button"><span class="clock">0:00</span>Dry signal</button>
+<button type="button"><span class="clock">0:05</span>Open clean</button>
+<button type="button"><span class="clock">0:10</span>Edge of breakup</button>
+<button type="button"><span class="clock">0:15</span>Stack lead</button>
+<button type="button"><span class="clock">0:20</span>Twin cabinets</button>
+</div>
+<audio controls preload="metadata" aria-label="25-second BoboBoard sound comparison" src="BoboBoard-Guitar.mp3"></audio>
+</section>
+<section class="setup" aria-labelledby="start">
+<h2 id="start">Get started on Windows</h2>
+<div class="steps">
+<article><span class="step">01 / Build</span><h3>Open the project</h3><p>Extract the ZIP and open <code>BoboBoard.jucer</code> in Projucer. Export to Visual Studio 2022 and build Release x64. The included <code>START-HERE.md</code> covers setup and optional ASIO support.</p></article>
+<article><span class="step">02 / Connect</span><h3>Choose your signal</h3><p>Use an instrument input for guitar or a line input for a synth. In the standalone app, select your interface under Audio I/O and enable monitoring. In a DAW, insert the VST3 on your audio track.</p></article>
+<article><span class="step">03 / Play</span><h3>Try a preset</h3><p>Start with Guitar / Open clean or Mini / Warm orbit. Drag a pedal number to change the order. For a custom speaker sound, choose Cabinet / IR and click Load IR. Save the board to keep the response with it.</p></article>
+</div>
+</section>
+</main>
+<script>
+const track=document.querySelector("audio"), clips=document.querySelector(".clips");
+const buttons=Array.from(clips.children);
+function paintTime(){
+  const at=track.ended?-1:Math.min(4,Math.floor(track.currentTime/5));
+  buttons.forEach((button,i)=>button.setAttribute("aria-current",String(i===at)));
+}
+buttons.forEach((button,i)=>button.addEventListener("click",()=>{
+  track.currentTime=5*i;
+  track.play().catch(()=>{track.focus()});
+  paintTime();
+}));
+["timeupdate","seeked","ended","loadedmetadata"].forEach(event=>track.addEventListener(event,paintTime));
+clips.hidden=false;
+paintTime();
+</script>
+</body>
+</html>

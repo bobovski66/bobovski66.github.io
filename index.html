@@ -14,7 +14,7 @@
 <main>
 <header><div class="eyebrow">Christopher Lee-Jenkins · Resource directory</div><h1>Site file index</h1><p>Browse the files and project folders in the root of this website. Open a web page, explore a simulation, or view a document directly.</p><nav aria-label="Site links"><a href="./index_2.html">Personal homepage</a><a href="https://github.com/bobovski66/bobovski66.github.io">View GitHub repository</a></nav></header>
 <div class="toolbar" id="toolbar" hidden><div class="control search"><label for="query">Search titles or filenames</label><input type="search" id="query" placeholder="e.g. Fisher, torus, statistics" autocomplete="off"></div><div class="control"><label for="kind">File type</label><select id="kind"><option value="all">All types</option><option value="html">Web pages</option><option value="pdf">PDFs</option><option value="other">Other files</option><option value="folder">Folders</option></select></div><button type="button" id="refresh">Refresh from GitHub</button></div>
-<p id="status" role="status">93 files · 15 folders</p>
+<p id="status" role="status">93 files · 16 folders</p>
 <div id="groups"><section class="group" data-group="html"><h2>Web pages & applications <span class="count">87</span></h2><ul><li data-kind="html"><a class="entry" href="./bearden_eftv.html"><span class="entry-title">Bearden eftv</span><span class="filename">bearden_eftv.html</span></a><span class="meta">121 KB</span></li>
 <li data-kind="html"><a class="entry" href="./bearden_starwars.html"><span class="entry-title">Bearden starwars</span><span class="filename">bearden_starwars.html</span></a><span class="meta">113 KB</span></li>
 <li data-kind="html"><a class="entry" href="./binomial_vs_geometric.html"><span class="entry-title">Binomial vs geometric</span><span class="filename">binomial_vs_geometric.html</span></a><span class="meta">8 KB</span></li>
@@ -108,8 +108,9 @@
 <li data-kind="pdf"><a class="entry" href="./replicator_dynamics_via_softmax_bundle.pdf"><span class="entry-title">Replicator dynamics via softmax bundle</span><span class="filename">replicator_dynamics_via_softmax_bundle.pdf</span></a><span class="meta">1.1 MB</span></li></ul></section>
 <section class="group" data-group="other"><h2>Other files <span class="count">2</span></h2><ul><li data-kind="other"><a class="entry" href="./paine_origin_of_freemasonry.txt"><span class="entry-title">Paine origin of freemasonry</span><span class="filename">paine_origin_of_freemasonry.txt</span></a><span class="meta">25 KB</span></li>
 <li data-kind="other"><a class="entry" href="https://github.com/bobovski66/bobovski66.github.io/blob/main/README_2.md"><span class="entry-title">README 2</span><span class="filename">README_2.md</span></a><span class="meta">4 KB</span></li></ul></section>
-<section class="group" data-group="folder"><h2>Project folders <span class="count">15</span></h2><ul><li data-kind="folder"><a class="entry" href="./AIcademic/"><span class="entry-title">AIcademic</span><span class="filename">AIcademic/</span></a><span class="meta">Website</span></li>
+<section class="group" data-group="folder"><h2>Project folders <span class="count">16</span></h2><ul><li data-kind="folder"><a class="entry" href="./AIcademic/"><span class="entry-title">AIcademic</span><span class="filename">AIcademic/</span></a><span class="meta">Website</span></li>
 <li data-kind="folder"><a class="entry" href="https://github.com/bobovski66/bobovski66.github.io/tree/main/Articles"><span class="entry-title">Articles</span><span class="filename">Articles/</span></a><span class="meta">GitHub folder</span></li>
+<li data-kind="folder"><a class="entry" href="./BoboBoard/"><span class="entry-title">BoboBoard · Guitar and synth pedalboard</span><span class="filename">BoboBoard/</span></a><span class="meta">Website</span></li>
 <li data-kind="folder"><a class="entry" href="./Brain/"><span class="entry-title">Brain</span><span class="filename">Brain/</span></a><span class="meta">Website</span></li>
 <li data-kind="folder"><a class="entry" href="https://github.com/bobovski66/bobovski66.github.io/tree/main/collatz_cd_reproducible"><span class="entry-title">Collatz cd reproducible</span><span class="filename">collatz_cd_reproducible/</span></a><span class="meta">GitHub folder</span></li>
 <li data-kind="folder"><a class="entry" href="./Fibo/"><span class="entry-title">Fibo</span><span class="filename">Fibo/</span></a><span class="meta">Website</span></li>
@@ -128,7 +129,7 @@
 </main>
 <script>
 "use strict";
-const api="https://api.github.com/repos/bobovski66/bobovski66.github.io/contents", repo="https://github.com/bobovski66/bobovski66.github.io", homes=new Set(["AIcademic","Brain","Fibo","Fractal","GraphEntropy","NLS","NUFORC","PolyRoots","Quant-um","Quantum2Classical"]);
+const api="https://api.github.com/repos/bobovski66/bobovski66.github.io/contents", repo="https://github.com/bobovski66/bobovski66.github.io", homes=new Set(["AIcademic","BoboBoard","Brain","Fibo","Fractal","GraphEntropy","NLS","NUFORC","PolyRoots","Quant-um","Quantum2Classical"]);
 const query=document.getElementById("query"), kind=document.getElementById("kind"), status=document.getElementById("status"), refresh=document.getElementById("refresh");
 const groups=[...document.querySelectorAll(".group")];
 let note="";
@@ -147,7 +148,7 @@ function apply(){
   status.textContent=(q||k!=="all"?visible+" of "+total+" entries":files+" files · "+folders+" folders")+(visible===0?" — No matching files.":"")+(note?" · "+note:"");
 }
 function classify(x){return x.type==="dir"?"folder":/\.html?$/i.test(x.name)?"html":/\.pdf$/i.test(x.name)?"pdf":"other";}
-function displayName(x){if(x.name==="index.html")return "Site file index";if(x.name==="index_2.html")return "Personal homepage";return (x.type==="dir"?x.name:x.name.replace(/\.[^.]+$/,"")).replace(/([a-z0-9])([A-Z])/g,"$1 $2").replace(/[_-]+/g," ").replace(/^./,c=>c.toUpperCase());}
+function displayName(x){if(x.name==="BoboBoard")return "BoboBoard · Guitar and synth pedalboard";if(x.name==="index.html")return "Site file index";if(x.name==="index_2.html")return "Personal homepage";return (x.type==="dir"?x.name:x.name.replace(/\.[^.]+$/,"")).replace(/([a-z0-9])([A-Z])/g,"$1 $2").replace(/[_-]+/g," ").replace(/^./,c=>c.toUpperCase());}
 function make(tag,cls,value){const el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;return el;}
 function makeRow(x){
   const k=classify(x), li=make("li");li.dataset.kind=k;
